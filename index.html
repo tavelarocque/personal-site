@@ -56,6 +56,21 @@ a.card:hover{border-color:rgba(255,255,255,.22);background:#121212;transition-du
 .orb.c{animation-duration:52s;animation-delay:-24s}
 @keyframes drift{0%{transform:translate(0,0)}50%{transform:translate(120px,40px)}100%{transform:translate(-80px,-30px)}}
 
+.hero{position:relative;padding:clamp(104px,12vw,152px) 0 clamp(96px,12vw,160px);display:flex;flex-direction:column;gap:24px}
+.hero-stage{position:relative;container-type:inline-size}
+.hero-name{margin:0;font-family:'Geist',system-ui,sans-serif;font-weight:500;font-size:14.4cqw;line-height:.9;letter-spacing:-0.045em;white-space:nowrap;color:transparent;background:linear-gradient(180deg,rgba(237,237,237,.34),rgba(237,237,237,.07) 92%);-webkit-background-clip:text;background-clip:text}
+.hero-book{position:relative;display:block;margin-top:-6.4cqw;aspect-ratio:1440/600}
+.hero-sweep{position:absolute;inset:0;display:block;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.hero-sweep img{display:block;width:100%;height:100%}
+.hero-head{position:absolute;top:4%;bottom:4%;left:0;width:1px;background:linear-gradient(180deg,transparent,rgba(237,237,237,.7) 20%,rgba(237,237,237,.7) 80%,transparent);opacity:0}
+.hero-cap{margin:0;font-family:'Geist Mono',monospace;font-size:11px;line-height:1.5;letter-spacing:.02em;color:#8a8a8a}
+@media (prefers-reduced-motion: no-preference){
+.hero-sweep img{animation:hsweep 40s steps(240,end) infinite}
+.hero-head{animation:hhead 40s steps(240,end) infinite}
+}
+@keyframes hsweep{0%{clip-path:inset(0 100% 0 0)}75%,100%{clip-path:inset(0 0 0 0)}}
+@keyframes hhead{0%{left:0;opacity:1}74.9%{left:100%;opacity:1}75%,100%{left:100%;opacity:0}}
+@media (prefers-contrast: more){.hero-name{background:none;color:#ededed}}
 .rise{animation:rise .7s cubic-bezier(.23,1,.32,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @supports (animation-timeline: view()){
@@ -107,10 +122,17 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 
 <main id="top" style="position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 24px">
 
-<section style="padding: clamp(112px, 14vw, 176px) 0 clamp(96px, 12vw, 160px); display: flex; flex-direction: column; gap: 28px">
+<section class="hero">
 <p class="label rise" style="animation-delay: 0ms">Quantitative research · AI evaluation · Vancouver</p>
-<h1 class="rise" style="margin: 0; font-size: clamp(56px, 9vw, 112px); line-height: 0.95; font-family: 'Geist', system-ui, sans-serif; font-weight: 500; letter-spacing: -0.045em; animation-delay: 80ms">Tave La Rocque</h1>
-<div class="rise" style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; animation-delay: 160ms">
+<div class="hero-stage">
+<h1 class="hero-name rise" style="animation-delay: 80ms">Tave La Rocque</h1>
+<a class="hero-book rise" href="/projects/itchbook/" aria-label="One minute of the AAPL order book, rebuilt by itchbook. Open the replay." style="animation-delay: 160ms">
+<span class="hero-sweep"><img src="/hero-book.webp" width="1440" height="600" alt="" decoding="async" fetchpriority="high"></span>
+<span class="hero-head" aria-hidden="true"></span>
+</a>
+</div>
+<p class="hero-cap rise" style="animation-delay: 200ms">AAPL order book · 30 Jan 2020 · 10:00 to 10:01 ET · historical, rebuilt from raw NASDAQ messages by itchbook</p>
+<div class="rise" style="display: flex; flex-wrap: wrap; gap: 10px; padding-top: 8px; animation-delay: 240ms">
 <a href="https://github.com/tavelarocque" rel="noopener" class="glass glass-btn" style="font-size: 15px; padding: 14px 22px; border-radius: 999px">GitHub</a>
 <a href="https://linkedin.com/in/tave-la-rocque" rel="noopener" class="glass glass-btn" style="font-size: 15px; padding: 14px 22px; border-radius: 999px">LinkedIn</a>
 <a href="https://www.instagram.com/tavelarocque/" rel="noopener" class="glass glass-btn" style="font-size: 15px; padding: 14px 22px; border-radius: 999px">Instagram</a>
