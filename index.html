@@ -38,6 +38,7 @@ a{color:#ededed;text-decoration:none}a:hover{color:#ffffff}
 .card{background:#0e0e0e;border:1px solid rgba(255,255,255,.08);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 8px 24px -12px rgba(0,0,0,.6);transition:border-color .45s ease,background-color .45s ease}
 a.card:hover{border-color:rgba(255,255,255,.22);background:#121212;transition-duration:.125s}
 
+.thumb{display:block;width:100%;height:auto;object-fit:cover;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:#0a0a0a}
 .label{margin:0;font-family:'Geist Mono',monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}
 .metric{font-family:'Geist Mono',monospace;font-weight:500;font-size:clamp(28px,1.4vw + 18px,36px);line-height:1;letter-spacing:-0.03em;font-variant-numeric:tabular-nums slashed-zero;color:#ededed}
 .tlink{display:inline-flex;align-items:center;gap:6px;padding:10px 0;font-family:'Geist Mono',monospace;font-size:13px;color:#ededed;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px;transition:text-decoration-color .45s ease}
@@ -142,6 +143,7 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">Exact values of the sign-preservation-with-reuse game behind the sequential calibration bounds of Dagan et al. (STOC 2025), certified in both directions: lower bounds from exact rational strategies, upper bounds from Farkas certificates. A 33-page single-author paper, forthcoming.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 0 24px"><a class="tlink" href="/projects/sign-preservation/">Play the game <span class="arrow" aria-hidden="true">→</span></a><a class="tlink" href="https://github.com/tavelarocque/spr-calibration-code" rel="noopener">Code <span class="arrow" aria-hidden="true">↗</span></a></div>
 </div>
+<a href="/projects/sign-preservation/" tabindex="-1" aria-hidden="true" style="flex: 0 0 168px"><img class="thumb" src="/thumbs/sign-preservation.webp" width="600" height="400" loading="lazy" decoding="async" alt="" style="aspect-ratio: 3 / 2"></a>
 </div>
 
 <div class="row reveal" style="display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 28px 0; border-bottom: 1px solid rgba(255,255,255,0.08)">
@@ -183,11 +185,14 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 
 <article class="card row reveal" style="grid-column: 1 / -1; padding: clamp(28px, 4vw, 44px); display: flex; flex-direction: column; gap: 24px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 16px"><span class="label" style="font-size: 11px">Rust · MPC · Cryptography · Market microstructure</span><span style="font-family: 'Geist Mono', monospace; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #ededed; padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2)">Research prototype · Nov 2026</span></div>
-<div style="display: flex; flex-direction: column; gap: 12px; max-width: 760px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 40px">
+<div style="display: flex; flex-direction: column; gap: 12px; flex: 999 1 420px; min-width: 0; max-width: 640px">
 <h3 style="margin: 0; font-size: clamp(28px, 2vw + 16px, 36px); font-weight: 500; letter-spacing: -0.02em; view-transition-name: dm-title">darkmpc</h3>
 <p style="margin: 0; font-size: 19px; line-height: 1.45; color: #ededed">A dark pool its operator cannot see into.</p>
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">Dark pools hide orders from the market but not from the operator, and operators have misused that view (Barclays and Credit Suisse paid $154.3 million in 2016). darkmpc removes it: traders secret-share their orders across three servers, which run the matching auction together with secure three-party computation. No single server sees any order, total or fill, not even which stocks are traded.</p>
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">Secure as long as at most one of the three servers cheats: every multiplication and shuffle is checked, and a cheat is caught before anything is opened. Checked against a plain reference matcher with 96 tests, 27 planted bugs the suite must catch, and written proofs.</p>
+</div>
+<a href="/projects/darkmpc/" tabindex="-1" aria-hidden="true" style="flex: 1 1 220px; max-width: 300px"><img class="thumb" src="/thumbs/darkmpc.webp" width="600" height="399" loading="lazy" decoding="async" alt="" style="aspect-ratio: 3 / 2"></a>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px 32px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,0.08)">
 <div style="display: flex; flex-direction: column; gap: 8px"><span class="metric">0.95&nbsp;s</span><span class="mcap" style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8a8a8a">1,000-order midpoint auction, secure against a cheating server, LAN · 17.1&nbsp;s across three US regions</span></div>
@@ -201,6 +206,7 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 
 <a href="/projects/itchbook/" class="card row reveal" style="padding: 32px; display: flex; flex-direction: column; gap: 20px; view-transition-name: ib-card">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span class="label" style="font-size: 11px">C++20 · order book replay</span><span class="arrow" aria-hidden="true" style="font-size: 16px; color: #a1a1a1">→</span></div>
+<img class="thumb" src="/thumbs/itchbook.webp" width="800" height="500" loading="lazy" decoding="async" alt="Heatmap of resting shares by price over one minute of the AAPL order book, with the mid price traced through it" style="aspect-ratio: 16 / 10">
 <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
 <h3 style="margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; view-transition-name: ib-title">itchbook</h3>
 <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">NASDAQ's full order-by-order book rebuilt from 423M raw TotalView-ITCH 5.0 messages a day, output byte-identical to an independent Python reference. Found that 85% of cancelled volume leaves from behind a resting order, so standard L2 queue models overfill backtests.</p>
@@ -213,12 +219,13 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 
 <a href="/projects/protocol-emulator/" class="card row reveal" style="padding: 32px; display: flex; flex-direction: column; gap: 20px; view-transition-name: pe-card">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span class="label" style="font-size: 11px">Hardcaml · ASIC · 3D layout</span><span class="arrow" aria-hidden="true" style="font-size: 16px; color: #a1a1a1">→</span></div>
+<img class="thumb" src="/thumbs/protocol-emulator.webp" width="800" height="500" loading="lazy" decoding="async" alt="Angled 3D view of the chip layout: standard cell rows under four metal layers and the power grid" style="aspect-ratio: 16 / 10">
 <div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
 <h3 style="margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; view-transition-name: pe-title">protocol-emulator</h3>
-<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">A two-thread programmable protocol CPU for Jane Street's ASIC competition, designed for tapeout on IHP 130 nm and passing the Tiny Tapeout precheck. Protocols are firmware: 50 so far, two running at a time. Three formal proofs, including the whole chip, pins to pins, against an independent specification.</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">A two-thread programmable protocol CPU for Jane Street's ASIC competition, designed for tapeout on IHP 130 nm and passing the Tiny Tapeout precheck. Protocols are firmware: 94 so far, two running at a time. Three formal proofs, including the whole chip, pins to pins, against an independent specification.</p>
 </div>
 <div style="padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px">
-<span class="metric">207&nbsp;/&nbsp;207</span>
+<span class="metric">400&nbsp;/&nbsp;400</span>
 <span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8a8a8a" class="mcap">planted bugs caught · build fails if any survives</span>
 </div>
 </a>
