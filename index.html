@@ -205,7 +205,7 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 <div class="reveal" style="display: flex; align-items: center; gap: 16px">
 <h2 class="label">Builds</h2>
 <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.1)"></div>
-<span class="label">06</span>
+<span class="label">07</span>
 </div>
 <div class="list" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px">
 
@@ -240,6 +240,19 @@ a:focus-visible{outline:2px solid #ededed;outline-offset:3px;border-radius:6px}
 <div style="padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px">
 <span class="metric">92&nbsp;ns</span>
 <span class="mcap" style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8a8a8a">per message · 3.3× faster than CppTrader on the same machine</span>
+</div>
+</a>
+
+<a href="/projects/hitherto/" class="card row reveal" style="padding: 32px; display: flex; flex-direction: column; gap: 20px; view-transition-name: ht-card">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><span class="label" style="font-size: 11px">OCaml · Python · Compilers</span><span class="arrow" aria-hidden="true" style="font-size: 16px; color: #a1a1a1">→</span></div>
+<img class="thumb" src="/thumbs/hitherto.svg" width="800" height="500" loading="lazy" decoding="async" alt="Availability timeline comparing a trailing window (lag 0s) against a centred window (lag +5s) and the compiler error rejecting it" style="aspect-ratio: 16 / 10">
+<div style="display: flex; flex-direction: column; gap: 10px; flex-grow: 1">
+<h3 style="margin: 0; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; view-transition-name: ht-title">Hitherto</h3>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #a1a1a1">A small typed language whose compiler refuses look-ahead leaks in time-series feature pipelines and emits pandas, extending Fonseca's availability types. Written twice in OCaml and Python, plus a static Python/pandas linter; a pre-registered harness over 355 library indicators found an unreported leak in finta's STOCHRSI.</p>
+</div>
+<div style="padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; flex-direction: column; gap: 8px">
+<span class="metric">358.8M</span>
+<span class="mcap" style="font-family: 'Geist Mono', monospace; font-size: 12px; color: #8a8a8a">rows across all 2,301 NASDAQ stocks · 552 planted bugs caught</span>
 </div>
 </a>
 
