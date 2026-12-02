@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>forest-flight · Tave La Rocque</title>
+<link rel="canonical" href="https://tavelarocque.com/projects/forest-flight/">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/GeistMono-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="flights.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div style="position:relative;min-height:100vh;overflow:clip">
+<div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none">
+<div class="orb" style="width:620px;height:620px;top:-240px;left:-4%"></div>
+<div class="orb b" style="width:520px;height:520px;top:120px;right:-120px"></div>
+<div style="position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.08) 1px,transparent 1px);background-size:28px 28px"></div>
+</div>
+
+<div style="position:sticky;top:0;z-index:10;padding:16px 24px 0">
+<nav class="glass" aria-label="Primary" style="max-width:1080px;margin:0 auto;border-radius:999px;padding:8px 8px 8px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<a href="/" style="font-family:'Geist Mono',monospace;font-size:14px;letter-spacing:.02em;padding:12px 0"><span aria-hidden="true">←&nbsp;</span>tavelarocque</a>
+<a href="https://github.com/tavelarocque/forest-flight" rel="noopener" class="glass glass-btn" style="font-size:14px;font-weight:500;padding:12px 18px;border-radius:999px">GitHub <span aria-hidden="true">↗</span></a>
+</nav>
+</div>
+
+<main style="position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:56px 24px 96px;display:flex;flex-direction:column;gap:40px">
+
+<header style="display:flex;flex-direction:column;gap:16px">
+<p class="label">C++20 · MuJoCo · Reinforcement learning · Fault isolation</p>
+<h1 style="margin:0;font-size:clamp(36px,4vw + 16px,56px);font-weight:500;letter-spacing:-0.035em;line-height:1.05;view-transition-name:ff-title">forest-flight</h1>
+<p style="margin:0;max-width:720px;font-size:18px;line-height:1.6;color:#a1a1a1">An autonomous quadrotor navigation stack in MuJoCo, trained with PPO, hardened across 32 pre-registered milestones for wind, motor lag, aerodynamic drag and mid-flight sensor faults, and ported to dependency-free C++20. Replay real flights from the compiled C++20 stack below, including where it breaks.</p>
+</header>
+
+<section class="metrics" aria-label="Measured results">
+<div><span class="metric">85.3%</span><span class="mcap">dense 0.80 forest (4&times; training), calm, 70 ms lag · 72.0% in 20% wind (10 runs)</span></div>
+<div><span class="metric">0.0%</span><span class="mcap">false fault trips across 4,000 normal flights under M30 isolate_v2</span></div>
+<div><span class="metric">27.3&nbsp;us</span><span class="mcap">mean C++20 50 Hz unified step (44.2 us p99, laptop, zero allocations)</span></div>
+<div><span class="metric">14&nbsp;/&nbsp;14</span><span class="mcap">differential tests against Python and 14/14 planted bugs caught</span></div>
+</section>
+
+<section aria-labelledby="replay-h" style="display:flex;flex-direction:column;gap:14px">
+<h2 id="replay-h" class="label">Real C++20 flights in MuJoCo</h2>
+<div class="card viewer" id="viewer" tabindex="0">
+<div class="tabs">
+<div class="seg" id="sc-tabs" role="group" aria-label="Test scenario"></div>
+<div class="seg" id="seed-tabs" role="group" aria-label="Sealed forest seed"></div>
+</div>
+<div class="bar">
+<button type="button" class="glass glass-btn play" id="play" aria-pressed="false"><span id="playicon" aria-hidden="true">▶</span><span id="playlabel">Play</span></button>
+<div class="seg" role="group" aria-label="Playback speed">
+<button type="button" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+<button type="button" data-speed="1" aria-pressed="true">1&times;</button>
+<button type="button" data-speed="2" aria-pressed="false">2&times;</button>
+</div>
+<div class="scrub-wrap">
+<input class="scrub" id="scrub" type="range" min="0" max="100" value="0" aria-label="Flight time">
+</div>
+<span class="clock" id="clock">t = 0.00 s</span>
+</div>
+
+<div class="sc-head">
+<div>
+<h3 id="sc-title">Loading flights...</h3>
+<p id="sc-sub"></p>
+</div>
+<span class="mcap" id="sc-seed"></span>
+</div>
+
+<div class="stage">
+<div class="arenas">
+<div class="arena">
+<div class="arena-hdr">
+<span class="name" id="left-name">Left</span>
+<span class="stat" id="left-stat"></span>
+</div>
+<canvas id="c-left" height="300"></canvas>
+</div>
+<div class="arena">
+<div class="arena-hdr">
+<span class="name" id="right-name">Right</span>
+<span class="stat" id="right-stat"></span>
+</div>
+<canvas id="c-right" height="300"></canvas>
+</div>
+</div>
+
+<div class="side">
+<div>
+<p class="label" style="margin-bottom:10px">Flight telemetry</p>
+<table class="telem" aria-label="Live telemetry for left and right pilots">
+<thead><tr><th>metric</th><th style="text-align:right">left</th><th style="text-align:right">right</th></tr></thead>
+<tbody id="telem-body"></tbody>
+</table>
+</div>
+
+<div id="wind-panel">
+<p class="label" style="margin-bottom:10px">Three-way wind arbiter (right)</p>
+<div class="compass-wrap" style="margin-bottom:10px">
+<canvas id="compass" width="88" height="88" aria-label="Body-frame wind vector comparison"></canvas>
+<div class="mcap" id="wind-note" style="font-size:11px">Body-frame wind force in fraction of vehicle weight (mg).</div>
+</div>
+<div class="wbox" id="wind-bars"></div>
+</div>
+</div>
+</div>
+
+<div class="key" aria-hidden="true">
+<span><i style="background:#ededed;height:2px;vertical-align:3px"></i>surviving path</span>
+<span><i style="background:rgba(255,197,61,.65);height:2px;vertical-align:3px"></i>failed path</span>
+<span><i style="background:rgba(255,197,61,.35)"></i>21-beam forward fan</span>
+<span><i style="background:var(--bad)"></i>blocked / dead beams</span>
+<span><i style="background:#1c1c1c;border:1px solid rgba(255,255,255,.3)"></i>tree trunk</span>
+</div>
+</div>
+<p class="mcap" style="margin:0;max-width:900px">All ten paired episodes are real MuJoCo flights executed by the compiled C++20 flight stack (<span class="mono">cpp/weights/unified_run_15000.bin</span> and <span class="mono">NativeGapPilot</span> at commit <span class="mono">ead1654</span>) on sealed test seeds starting at 37,000,000, sampled at 25 Hz. One flight illustrates the mechanism; aggregate success rates across 10 runs and 200 sealed forests per run are in the scorecard below. Browser playback speed has nothing to do with the 27.3 us C++20 control step.</p>
+</section>
+
+<section aria-labelledby="bench-h" style="display:flex;flex-direction:column;gap:14px">
+<h2 id="bench-h" class="label">Pre-registered scorecard (10 runs &times; 200 sealed forests)</h2>
+<div class="card" style="overflow-x:auto;padding:8px 12px">
+<table class="results-tbl">
+<thead>
+<tr><th>Capability or failure mode</th><th>Result</th><th>Range across 10 runs</th><th>Milestone</th></tr>
+</thead>
+<tbody>
+<tr><td>Dense forest (0.80 trees/m&sup2;), calm, 70 ms lag, drag 0.25 s<sup>-1</sup>, IMU wind est.</td><td class="num">85.3%</td><td>81.0% to 91.0%</td><td>M25</td></tr>
+<tr><td>Dense forest (0.80), 10% wind / 20% wind (70 ms lag, drag, IMU)</td><td class="num">80.8% / 72.0%</td><td>72.5% to 89.5% / 62.0% to 80.0%</td><td>M25</td></tr>
+<tr><td>Sparse forest (0.15), 10% wind / left 5 range beams blocked</td><td class="num">99.5% / 99.1%</td><td>10 of 10 runs &ge; 90% blocked</td><td>M25</td></tr>
+<tr><td>Zero-shot noisy + biased policy velocity (0.05 m/s noise + 0.10 m/s bias, 20% wind)</td><td class="num">65.6%</td><td>56.5% to 73.5%</td><td>M26</td></tr>
+<tr><td>Three-way wind fault isolation (isolate_v2): false trips in normal air</td><td class="num">0.0%</td><td>0.0% across 4,000 flights</td><td>M30</td></tr>
+<tr><td>isolate_v2 mid-flight IMU flip (1.5 s) / ref flip (-vel) / dual fault</td><td class="num">67.0% / 63.9% / 49.9%</td><td>60.5% to 73.5% / 59.0% to 70.0% / 42.0% to 56.5%</td><td>M30</td></tr>
+<tr><td>isolate_v2 dual-fault end-of-flight wrong-latching (vs 27.7% M28 v1)</td><td class="num">6.8%</td><td>matches 50.2% blank floor</td><td>M30</td></tr>
+<tr class="neg"><td>Negative result: adding 27 per-beam health flags to the [128, 128] MLP</td><td class="num">-13.9 pts</td><td>clean dense calm OOD collapse, no dead-beam gain</td><td>M29</td></tr>
+<tr class="neg"><td>Negative result: stacking 4 past range frames (+108 floats) on the MLP</td><td class="num">-33.4 pts</td><td>clean dense calm OOD collapse, past frames unused</td><td>M31</td></tr>
+<tr class="neg"><td>Negative result: zero-shot RangeMemoryFilter obstacle projection</td><td class="num">-4.25 pts</td><td>regressed clean dense flight (8 of 10 runs)</td><td>M32</td></tr>
+<tr><td>C++20 unified stack: diff tests, planted bugs, 50 Hz laptop step</td><td class="num">14/14, 14/14, 27.26 us</td><td>44.17 us p99 (0.22% of 20 ms, Apple Silicon laptop)</td><td>M32</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section aria-labelledby="how-h" class="prose">
+<h2 id="how-h" class="label" style="margin-bottom:16px">How the stack works</h2>
+<p><strong>Unified training recipe (M13 to M25).</strong> Inside the training range (0 to 0.20 trees/m&sup2;), a single PPO run already reaches 99% success. Outside it, individual runs drifted by up to 51 points at 4&times; density. Combining blocked-edge range beams, wide motor lag randomization (30 to 130 ms) with an 8-step command history, a 160 ms velocity history, clean wind input with 1 in 5 flights blank, linear aerodynamic drag (0.25 s<sup>-1</sup>), and linear learning-rate decay (3e-4 to 0 over 5.2M steps) stabilizes the final snapshot at 85.3% calm and 72.0% in 20% wind at 0.80 density without needing post-hoc checkpoint selection.</p>
+<p><strong>Dissimilar-sensor wind fault isolation (M24, M27, M28, M30).</strong> A body-frame accelerometer wind estimator (<span class="mono">AccelWindEstimator</span>) recovers +24 points in 20% wind over blanking, but collapses to 19% if the accelerometer flips sign. Pairing it with an independent velocity-differenced reference (<span class="mono">WindEstimator</span>) and a third tilt-equilibrium arbiter (<span class="mono">TiltWindEstimator</span>) detects and isolates single-sensor faults with 0.0% false trips in normal air, while continuous unlatching (<span class="mono">isolate_v2</span>) cuts simultaneous dual-fault wrong-latching from 27.7% to 6.8%.</p>
+<p><strong>Where the guarantee ends.</strong> Every negative result was pre-registered, run across 10 seeds on sealed forests, and left in the record: a run-time brake monitor (M7), action-averaged ensembles (M7), per-beam health flags (M29, -13.9 pts OOD), stacked range frames (M31, -33.4 pts OOD), and zero-shot obstacle projection (M32, -4.25 pts). Dead range beams remain unsolved for this feedforward [128, 128] MLP. The simulator models linear drag only (no quadratic body drag, ground effect or prop wash), a 21-beam forward fan rather than the Crazyflie's 5-cone range deck, and C++ timings are single-threaded laptop figures rather than microcontroller guarantees.</p>
+<p><a class="mono" style="text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px;font-size:13px" href="https://github.com/tavelarocque/forest-flight" rel="noopener">Read the full 32-milestone record on GitHub ↗</a></p>
+</section>
+
+</main>
+</div>
+
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
