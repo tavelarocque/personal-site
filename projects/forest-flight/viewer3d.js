@@ -233,7 +233,7 @@ function buildWorld(f) {
   const pos = new Float32Array(n * 3), cols = new Float32Array(n * 3), c = new THREE.Color();
   fr.p.forEach((p, i) => {
     pos.set(p, i * 3);
-    c.setHex(fr.pilot && fr.pilot[i] ? C.gap : C.learned);
+    c.setHex((fr.pilot ? fr.pilot[i] : f.pilot === 'gap') ? C.gap : C.learned);
     cols.set([c.r, c.g, c.b], i * 3);
   });
   tg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -383,7 +383,7 @@ function setView(v) {
 function updateHud(i) {
   const fr = F.frames, t = fr.t[i], chips = [];
   if (fr.pilot) chips.push(fr.pilot[i] ? ['gap pilot', '#ff6ec8'] : ['learned stack', '#5adcff']);
-  else chips.push(F.key === 'gap40' ? ['gap pilot', '#ff6ec8'] : ['learned stack', '#5adcff']);
+  else chips.push(F.pilot === 'gap' ? ['gap pilot', '#ff6ec8'] : ['learned stack', '#5adcff']);
   if (fr.payload) chips.push([`tank ${Math.round(100 * (fr.payload[i] ?? 0))}%`, '#5aa0ff']);
   if (fr.spray) chips.push(fr.spray[i] ? ['spraying', '#8fd0ff'] : ['transit', '#9aa4ae']);
   if (i === fr.t.length - 1) chips.push([F.result.outcome.replace(/_/g, ' '), F.result.outcome === 'success' ? '#3ddc84' : '#ff6b57']);
@@ -450,7 +450,7 @@ async function main() {
   D = await (await fetch('flights3d.json')).json();
   initScene();
   const tabs = $('v3d-flights');
-  const names = { forest: 'Forest', orchard: 'Orchard handover', spray: 'Vineyard spraying', gap40: 'Where it breaks' };
+  const names = { forest: 'Forest', orchard: 'Orchard handover', spray: 'Vineyard spraying', gap40: 'Where it broke', gap40fix: 'The fix' };
   D.flights.forEach((f, k) => {
     const b = document.createElement('button');
     b.type = 'button';

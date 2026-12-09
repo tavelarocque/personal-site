@@ -33,7 +33,7 @@
 <header style="display:flex;flex-direction:column;gap:16px">
 <p class="label">C++20 · MuJoCo · Reinforcement learning · Fault isolation</p>
 <h1 style="margin:0;font-size:clamp(36px,4vw + 16px,56px);font-weight:500;letter-spacing:-0.035em;line-height:1.05;view-transition-name:ff-title">forest-flight</h1>
-<p style="margin:0;max-width:720px;font-size:18px;line-height:1.6;color:#a1a1a1">An autonomous quadrotor navigation stack in MuJoCo, trained with PPO, hardened across 44 pre-registered milestones for wind, motor lag, aerodynamic drag and mid-flight sensor faults, ported to dependency-free C++20, and run unchanged in PX4 software-in-the-loop with Gazebo. In simulated orchard, vineyard and hop-yard layouts, a supervisor that lets it cross the headland and hands the last leg to a classical gap pilot reached 900 of 900 headland goals with up to 2 m of constant offset between the route and the trellis, and an onboard mass estimate let it fly a full spraying mission with a 40% tank it was never told about. Replay real flights from the compiled C++20 stack below, including where it breaks.</p>
+<p style="margin:0;max-width:720px;font-size:18px;line-height:1.6;color:#a1a1a1">An autonomous quadrotor navigation stack in MuJoCo, trained with PPO, hardened across 46 pre-registered milestones for wind, motor lag, aerodynamic drag and mid-flight sensor faults, ported to dependency-free C++20, and run unchanged in PX4 software-in-the-loop with Gazebo. In simulated orchard, vineyard and hop-yard layouts, a supervisor that lets it cross the headland and hands the last leg to a classical gap pilot reached 900 of 900 headland goals with up to 2 m of constant offset between the route and the trellis, an onboard mass estimate and a priority mixer let both pilots fly a full spraying mission with a 40% tank they were never told about, and with map error, payload and wind together a supervisor that splits the mission between them completed 96.6% of 5,400 missions. Replay real flights from the compiled C++20 stack below, including where it breaks.</p>
 </header>
 
 <section class="metrics" aria-label="Measured results">
@@ -109,7 +109,7 @@
 <span><i style="background:#3ddc84"></i>goal</span>
 </div>
 </div>
-<p class="mcap" style="margin:0;max-width:900px">Four real MuJoCo flights from milestones 42 and 44, re-flown from the committed experiment scripts and checked against the committed results when exported, sampled at 30 Hz from the 500 Hz physics. The last one is a failure: the gap pilot carrying a full 40% tank sinks below the floor of the flight area at its first headland turn, even when told its true mass. Drag to orbit, scroll to zoom.</p>
+<p class="mcap" style="margin:0;max-width:900px">Five real MuJoCo flights from milestones 42, 44 and 45, re-flown from the committed experiment scripts and checked against the committed results when exported, sampled at 30 Hz from the 500 Hz physics. The last two are one course flown twice: with a full 40% tank and its true mass, the gap pilot's plain mixer saturates the motors at the first headland turn and it sinks below the floor; the priority mixer, which gives up yaw first, flies the whole mission. Drag to orbit, scroll to zoom.</p>
 </section>
 
 <section aria-labelledby="replay-h" style="display:flex;flex-direction:column;gap:14px">
@@ -222,6 +222,8 @@
 <tr><td>Both pilots on the same vehicle (70 ms lag, drag), forest at 0.15 / 0.30 trees/m&sup2;: learned stack vs gap pilot with scaled gains</td><td class="num">100% / 99% vs 98% / 79%</td><td>100 new forests per density; the gap pilot with its original gains reached 0 of 200 on this vehicle</td><td>M42</td></tr>
 <tr class="neg"><td>Negative result: a three-alley spraying mission with a 40% draining tank the pilots do not know about (learned stack, orchard / vineyard / hop)</td><td class="num">23% / 42% / 57%</td><td>every mission completed, but it flew 0.21 to 0.49 m low, so median coverage fell from 96.5%; the gap pilot mostly fell out of the flight area</td><td>M43</td></tr>
 <tr><td>Onboard mass estimate (commanded thrust through a 70 ms lag model over the accelerometer) scaling every rotor command: learned stack at a 40% payload, median coverage</td><td class="num">92% to 96.5%</td><td>1,200 of 1,200 loaded missions completed; estimate within 0.02 of the true ratio; gap pilot fixed at 20% but not at 40%, even with the true mass</td><td>M44</td></tr>
+<tr><td>Priority mixer for the gap pilot (gives up yaw first, then shifts collective thrust, then scales roll and pitch, within the motor limits after mass scaling): gap pilot at a full 40% tank, missions completed</td><td class="num">300 / 300</td><td>0 of 300 with the plain mixer; every plain-mixer failure had motors saturated, with yaw the largest share; no cost without payload, at 20% or in forests</td><td>M45</td></tr>
+<tr><td>Full spraying mission with up to 2 m of map error, a 40% tank and wind up to 20% together: segment supervisor (gap pilot on the headlands, learned stack in the alleys), missions completed</td><td class="num">96.6%</td><td>of 5,400, against 92.9% gap pilot alone and 81.2% learned stack alone; missed its pre-registered 95% and 90% bars; the mass estimate's error roughly triples at 20% wind</td><td>M46</td></tr>
 </tbody>
 </table>
 </div>

@@ -72,6 +72,31 @@ def flight_entry(key, fn, meta, marks=(), **kw) -> dict:
     return entry
 
 
+def flight_m45(rec, mixer: str):
+    """Milestone 45: the gap pilot at a full 40% tank with the true mass, orchard course 49,000,000, plain or priority mixer."""
+    import m45_mixer as m
+    from forest_flight.env import ForestFlightEnv
+    orig_spray, orig_payload = m.spray_on, ForestFlightEnv.set_payload
+
+    def spray_on(*a, **k):
+        on = orig_spray(*a, **k)
+        rec.mark("spray", bool(on))
+        return on
+
+    def set_payload(env, fraction):
+        orig_payload(env, fraction)
+        rec.mark("payload", float(fraction))
+
+    m.spray_on, ForestFlightEnv.set_payload = spray_on, set_payload
+    try:
+        row = m.fly_gap("orchard", 49_000_000, 0.4, False, "oracle", mixer)
+    finally:
+        m.spray_on, ForestFlightEnv.set_payload = orig_spray, orig_payload
+    want = R._committed("results/m45_mixer/flights.jsonl",
+                        dict(kind="row", pilot="gap", crop="orchard", seed=49_000_000, cond=f"payload0.40_full_oracle_{mixer}"))
+    return row, want
+
+
 def main() -> None:
     ff_commit = subprocess.run(["git", "-C", str(FF_ROOT), "rev-parse", "--short", "HEAD"], capture_output=True,
                                text=True).stdout.strip()
@@ -89,11 +114,14 @@ def main() -> None:
             title="Spraying with an unknown 40% tank",
             sub="Learned stack with the onboard mass estimate, vineyard, seed 48,100,000 (milestone 44).",
             milestone="M44"), marks=(("spray", lambda v: 1 if v else 0), ("payload", payload(0.4)))),
-        flight_entry("gap40", R.flight_spray, dict(
-            title="Where it breaks: the gap pilot at a full 40% tank",
-            sub="Gap pilot given the true mass, orchard, seed 48,000,000 (milestone 44): it sinks below the floor at the first headland turn.",
-            milestone="M44"), marks=(("spray", lambda v: 1 if v else 0), ("payload", payload(0.4))),
-            crop="orchard", seed=48_000_000, pilot="gap", payload=0.4, drains=False, corr="oracle"),
+        flight_entry("gap40", flight_m45, dict(
+            title="Where it broke: the gap pilot at a full 40% tank",
+            sub="Plain mixer, true mass, orchard, seed 49,000,000 (milestone 45): motors saturate in the first headland turn and it sinks below the floor.",
+            milestone="M45", pilot="gap"), marks=(("spray", lambda v: 1 if v else 0), ("payload", payload(0.4))), mixer="plain"),
+        flight_entry("gap40fix", flight_m45, dict(
+            title="The fix: thrust first, yaw last",
+            sub="Same course and tank with the priority mixer (milestone 45): it gives up yaw first and flies the whole mission.",
+            milestone="M45", pilot="gap"), marks=(("spray", lambda v: 1 if v else 0), ("payload", payload(0.4))), mixer="priority"),
     ]
     doc = {"meta": {"forest_flight_commit": ff_commit, "hz": HZ, "beam_angles": list(P.beam_angles[:P.n_beams]),
                     "beam_range": P.beam_range, "rotor_xy": P.rotor_xy.tolist(), "rotor_spin": P.rotor_spin.tolist()},
