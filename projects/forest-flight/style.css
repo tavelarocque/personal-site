@@ -87,3 +87,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #eded
 .clock{min-width:0}
 }
 ::selection{background:#ededed;color:#0a0a0a}
+
+.films{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.film{margin:0;overflow:hidden;display:flex;flex-direction:column}
+.film-main{grid-column:1 / -1}
+.film video{display:block;width:100%;aspect-ratio:16/9;background:#0a0a0a;object-fit:cover}
+.film figcaption{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:12px 16px;font-size:14px;color:#ededed}
+.v3d-stage{position:relative;margin:16px 18px 0;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#c6d3dc}
+.v3d-stage canvas{display:block;width:100%;height:clamp(320px,52vw,580px);cursor:grab;touch-action:none}
+.v3d-stage canvas:active{cursor:grabbing}
+.v3d-hud{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}
+.v3d-hud .chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:rgba(12,14,16,.78);border:1px solid rgba(255,255,255,.18);font-family:'Geist Mono',monospace;font-size:12px;color:#ededed}
+.v3d-hud .chip i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.v3d-show{position:absolute;right:12px;top:12px;background:rgba(12,14,16,.72);font-family:'Geist Mono',monospace;font-size:12px}
+.diagrams{display:flex;flex-direction:column;gap:14px}
+.diagram{margin:0}
+.diagram img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid rgba(255,255,255,.08)}
+@media (max-width: 640px){.films{grid-template-columns:1fr}}

@@ -33,7 +33,7 @@
 <header style="display:flex;flex-direction:column;gap:16px">
 <p class="label">C++20 · MuJoCo · Reinforcement learning · Fault isolation</p>
 <h1 style="margin:0;font-size:clamp(36px,4vw + 16px,56px);font-weight:500;letter-spacing:-0.035em;line-height:1.05;view-transition-name:ff-title">forest-flight</h1>
-<p style="margin:0;max-width:720px;font-size:18px;line-height:1.6;color:#a1a1a1">An autonomous quadrotor navigation stack in MuJoCo, trained with PPO, hardened across 42 pre-registered milestones for wind, motor lag, aerodynamic drag and mid-flight sensor faults, ported to dependency-free C++20, and run unchanged in PX4 software-in-the-loop with Gazebo. In simulated orchard, vineyard and hop-yard layouts, a supervisor that lets it cross the headland and hands the last leg to a classical gap pilot reached 900 of 900 headland goals with up to 2 m of constant offset between the route and the trellis. Replay real flights from the compiled C++20 stack below, including where it breaks.</p>
+<p style="margin:0;max-width:720px;font-size:18px;line-height:1.6;color:#a1a1a1">An autonomous quadrotor navigation stack in MuJoCo, trained with PPO, hardened across 44 pre-registered milestones for wind, motor lag, aerodynamic drag and mid-flight sensor faults, ported to dependency-free C++20, and run unchanged in PX4 software-in-the-loop with Gazebo. In simulated orchard, vineyard and hop-yard layouts, a supervisor that lets it cross the headland and hands the last leg to a classical gap pilot reached 900 of 900 headland goals with up to 2 m of constant offset between the route and the trellis, and an onboard mass estimate let it fly a full spraying mission with a 40% tank it was never told about. Replay real flights from the compiled C++20 stack below, including where it breaks.</p>
 </header>
 
 <section class="metrics" aria-label="Measured results">
@@ -41,6 +41,75 @@
 <div><span class="metric">0.0%</span><span class="mcap">false fault trips across 4,000 normal flights under M30 isolate_v2</span></div>
 <div><span class="metric">27.3&nbsp;us</span><span class="mcap">mean C++20 50 Hz unified step (44.2 us p99, laptop, zero allocations)</span></div>
 <div><span class="metric">14&nbsp;/&nbsp;14</span><span class="mcap">differential tests against Python and 14/14 planted bugs caught</span></div>
+</section>
+
+<section aria-labelledby="film-h" style="display:flex;flex-direction:column;gap:14px">
+<h2 id="film-h" class="label">Real flights, rendered in 3D</h2>
+<div class="films">
+<figure class="card film film-main">
+<video src="media/forest.mp4" poster="media/forest_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Rendered replay: the learned stack flying through an unseen forest"></video>
+<figcaption><span>Learned stack through an unseen forest</span><span class="mcap">M42 · seed 46,100,040 · 0.30 trees/m&sup2; · success in 4.84 s</span></figcaption>
+</figure>
+<figure class="card film">
+<video src="media/orchard.mp4" poster="media/orchard_poster.jpg" muted loop playsinline controls preload="none" aria-label="Rendered replay: the supervisor handing over at the headland"></video>
+<figcaption><span>Supervisor hands over at the headland</span><span class="mcap">M42 · orchard · seed 46,200,000 · handover at 6.44 s</span></figcaption>
+</figure>
+<figure class="card film">
+<video src="media/spray.mp4" poster="media/spray_poster.jpg" muted loop playsinline controls preload="none" aria-label="Rendered replay: spraying a vineyard with an unknown 40% tank"></video>
+<figcaption><span>Spraying with an unknown 40% tank</span><span class="mcap">M44 · vineyard · seed 48,100,000 · onboard mass estimate</span></figcaption>
+</figure>
+</div>
+<p class="mcap" style="margin:0;max-width:900px">Each film re-flies one flight from a committed experiment and checks it against the committed result before rendering. Only the drawing is new: the detailed vehicle, leaves, materials and spray are presentation, while the simulator senses trunks, canopy volumes, posts and wires. Renders are made in MuJoCo with <span class="mono">scripts/renders.py</span>.</p>
+</section>
+
+<section aria-labelledby="r3d-h" style="display:flex;flex-direction:column;gap:14px">
+<h2 id="r3d-h" class="label">Fly along in 3D</h2>
+<div class="card viewer">
+<div class="tabs">
+<div class="seg" id="v3d-flights" role="group" aria-label="Flight"></div>
+<div class="seg" id="v3d-view" role="group" aria-label="Camera">
+<button type="button" data-view="chase" aria-pressed="true">Chase</button>
+<button type="button" data-view="orbit" aria-pressed="false">Orbit</button>
+<button type="button" data-view="top" aria-pressed="false">Top</button>
+</div>
+</div>
+<div class="bar">
+<button type="button" class="glass glass-btn play" id="v3d-play" aria-pressed="false"><span id="v3d-playicon" aria-hidden="true">▶</span><span id="v3d-playlabel">Play</span></button>
+<div class="seg" id="v3d-speed" role="group" aria-label="Playback speed">
+<button type="button" data-speed="0.25" aria-pressed="false">0.25&times;</button>
+<button type="button" data-speed="0.5" aria-pressed="false">0.5&times;</button>
+<button type="button" data-speed="1" aria-pressed="true">1&times;</button>
+<button type="button" data-speed="2" aria-pressed="false">2&times;</button>
+</div>
+<div class="scrub-wrap"><input class="scrub" id="v3d-scrub" type="range" min="0" max="100" value="0" aria-label="Flight time"></div>
+<span class="clock" id="v3d-clock">t = 0.00 s</span>
+</div>
+<div class="sc-head">
+<div>
+<h3 id="v3d-title">Loading flights...</h3>
+<p id="v3d-sub"></p>
+</div>
+<span class="mcap" id="v3d-result"></span>
+</div>
+<div class="v3d-stage">
+<canvas id="v3d" aria-label="3D replay of a real forest-flight flight. Drag to orbit, scroll to zoom."></canvas>
+<div class="v3d-hud" id="v3d-hud" aria-live="polite"></div>
+<div class="seg v3d-show" id="v3d-show" role="group" aria-label="Show">
+<button type="button" data-show="beams" aria-pressed="true">Beams</button>
+<button type="button" data-show="trail" aria-pressed="true">Trail</button>
+<button type="button" data-show="leaves" aria-pressed="true">Leaves</button>
+</div>
+</div>
+<div class="key" aria-hidden="true" style="padding-top:14px">
+<span><i style="background:#5adcff"></i>learned stack</span>
+<span><i style="background:#ff6ec8"></i>gap pilot</span>
+<span><i style="background:#ffc53d"></i>range beam and return</span>
+<span><i style="background:#ff5a3c"></i>return under 0.8 m</span>
+<span><i style="background:#4d9fff"></i>sprayed path</span>
+<span><i style="background:#3ddc84"></i>goal</span>
+</div>
+</div>
+<p class="mcap" style="margin:0;max-width:900px">Four real MuJoCo flights from milestones 42 and 44, re-flown from the committed experiment scripts and checked against the committed results when exported, sampled at 30 Hz from the 500 Hz physics. The last one is a failure: the gap pilot carrying a full 40% tank sinks below the floor of the flight area at its first headland turn, even when told its true mass. Drag to orbit, scroll to zoom.</p>
 </section>
 
 <section aria-labelledby="replay-h" style="display:flex;flex-direction:column;gap:14px">
@@ -151,8 +220,20 @@
 <tr class="neg"><td>Negative result: a supervisor handing the last leg to the classical gap pilot on the learned stack's vehicle</td><td class="num">0 / 2,100</td><td>the gap pilot's controller cannot fly with the 70 ms motor lag (found in M14); in M36 to M40 the gap pilot flew a vehicle without lag or drag</td><td>M41</td></tr>
 <tr><td>Supervisor on one vehicle (70 ms lag, drag): learned stack across the headland, gap pilot with gains scaled to 0.6 on the last leg; 1.0 to 2.0 m of constant offset</td><td class="num">900 / 900</td><td>learned stack alone 44% to 100% per crop, gap pilot alone 59% to 100%; +0.34 s flight time</td><td>M42</td></tr>
 <tr><td>Both pilots on the same vehicle (70 ms lag, drag), forest at 0.15 / 0.30 trees/m&sup2;: learned stack vs gap pilot with scaled gains</td><td class="num">100% / 99% vs 98% / 79%</td><td>100 new forests per density; the gap pilot with its original gains reached 0 of 200 on this vehicle</td><td>M42</td></tr>
+<tr class="neg"><td>Negative result: a three-alley spraying mission with a 40% draining tank the pilots do not know about (learned stack, orchard / vineyard / hop)</td><td class="num">23% / 42% / 57%</td><td>every mission completed, but it flew 0.21 to 0.49 m low, so median coverage fell from 96.5%; the gap pilot mostly fell out of the flight area</td><td>M43</td></tr>
+<tr><td>Onboard mass estimate (commanded thrust through a 70 ms lag model over the accelerometer) scaling every rotor command: learned stack at a 40% payload, median coverage</td><td class="num">92% to 96.5%</td><td>1,200 of 1,200 loaded missions completed; estimate within 0.02 of the true ratio; gap pilot fixed at 20% but not at 40%, even with the true mass</td><td>M44</td></tr>
 </tbody>
 </table>
+</div>
+</section>
+
+<section aria-labelledby="arch-h" style="display:flex;flex-direction:column;gap:14px">
+<h2 id="arch-h" class="label">Architecture, missions and record</h2>
+<div class="diagrams">
+<figure class="diagram"><img src="media/flight_stack.png" alt="Block diagram of the flight stack: range beams, IMU, velocity and goal feed wind and mass estimates and a 96-number observation; a PPO policy and a classical gap pilot produce rotor thrusts; a supervisor switches between them; every rotor command is scaled by the estimated mass ratio; motors with 70 ms lag drive the MuJoCo vehicle." loading="lazy" width="1680" height="980"></figure>
+<figure class="diagram"><img src="media/row_missions.png" alt="Top-down plans of two orchard missions drawn from the route code: a headland route with the supervisor's handover on the last leg, and a three-alley spraying mission with spray on along each alley." loading="lazy" width="1680" height="940"></figure>
+<figure class="diagram"><img src="media/mass_estimator.png" alt="Signal flow of the onboard mass estimate: commanded thrust through a 70 ms motor lag model, divided by the nominal mass times the accelerometer's upward reading, low-passed over 0.5 s, then multiplied into every rotor command." loading="lazy" width="1680" height="620"></figure>
+<figure class="diagram"><img src="media/timeline.png" alt="Timeline of the 44 pre-registered milestones in five phases: foundation, closing the reality gap, faults and assurance, PX4, and row crops." loading="lazy" width="1680" height="560"></figure>
 </div>
 </section>
 
@@ -160,13 +241,15 @@
 <h2 id="how-h" class="label" style="margin-bottom:16px">How the stack works</h2>
 <p><strong>Unified training recipe (M13 to M25).</strong> Inside the training range (0 to 0.20 trees/m&sup2;), a single PPO run already reaches 99% success. Outside it, individual runs drifted by up to 51 points at 4&times; density. Combining blocked-edge range beams, wide motor lag randomization (30 to 130 ms) with an 8-step command history, a 160 ms velocity history, clean wind input with 1 in 5 flights blank, linear aerodynamic drag (0.25 s<sup>-1</sup>), and linear learning-rate decay (3e-4 to 0 over 5.2M steps) stabilizes the final snapshot at 85.3% calm and 72.0% in 20% wind at 0.80 density without needing post-hoc checkpoint selection.</p>
 <p><strong>Dissimilar-sensor wind fault isolation (M24, M27, M28, M30).</strong> A body-frame accelerometer wind estimator (<span class="mono">AccelWindEstimator</span>) recovers +24 points in 20% wind over blanking, but collapses to 19% if the accelerometer flips sign. Pairing it with an independent velocity-differenced reference (<span class="mono">WindEstimator</span>) and a third tilt-equilibrium arbiter (<span class="mono">TiltWindEstimator</span>) detects and isolates single-sensor faults with 0.0% false trips in normal air, while continuous unlatching (<span class="mono">isolate_v2</span>) cuts simultaneous dual-fault wrong-latching from 27.7% to 6.8%.</p>
-<p><strong>Where the guarantee ends.</strong> Every negative result was pre-registered, run across 10 seeds on sealed forests, and left in the record: a run-time brake monitor (M7), action-averaged ensembles (M7), per-beam health flags (M29, -13.9 pts OOD), stacked range frames (M31, -33.4 pts OOD), zero-shot obstacle projection (M32, -4.25 pts), and a recurrent LSTM policy (M33, -11.45 pts OOD). Dead range beams remain unsolved for the feedforward [128, 128] MLP and for one LSTM size (128 units, 2.6M steps). The simulator models linear drag only (no quadratic body drag, ground effect or prop wash), a 21-beam forward fan rather than the Crazyflie's 5-cone range deck, and C++ timings are single-threaded laptop figures rather than microcontroller guarantees. The PX4 results ran in software-in-the-loop with Gazebo on PX4's 2 kg x500 at Froude scale 5, not on hardware, with 50 forests per density. The row-crop layouts are simulated from extension-service guides with several assumed dimensions; nothing was tested in a real orchard, vineyard or hop yard. The routed result (M37) assumes an exact row map and an exact position; the pilots do not see or avoid wires, the route keeps them away. The M38 to M42 offsets are constant, standing for a fixed position or survey error, and the supervisor (M42) was tested only with those. In M36 to M40 the gap pilot flew a vehicle without motor lag or drag; M42 compares both pilots on the same vehicle.</p>
-<p><a class="mono" style="text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px;font-size:13px" href="https://github.com/tavelarocque/forest-flight" rel="noopener">Read the full 42-milestone record on GitHub ↗</a></p>
+<p><strong>Where the guarantee ends.</strong> Every negative result was pre-registered, run across 10 seeds on sealed forests, and left in the record: a run-time brake monitor (M7), action-averaged ensembles (M7), per-beam health flags (M29, -13.9 pts OOD), stacked range frames (M31, -33.4 pts OOD), zero-shot obstacle projection (M32, -4.25 pts), and a recurrent LSTM policy (M33, -11.45 pts OOD). Dead range beams remain unsolved for the feedforward [128, 128] MLP and for one LSTM size (128 units, 2.6M steps). The simulator models linear drag only (no quadratic body drag, ground effect or prop wash), a 21-beam forward fan rather than the Crazyflie's 5-cone range deck, and C++ timings are single-threaded laptop figures rather than microcontroller guarantees. The PX4 results ran in software-in-the-loop with Gazebo on PX4's 2 kg x500 at Froude scale 5, not on hardware, with 50 forests per density. The row-crop layouts are simulated from extension-service guides with several assumed dimensions; nothing was tested in a real orchard, vineyard or hop yard. The routed result (M37) assumes an exact row map and an exact position; the pilots do not see or avoid wires, the route keeps them away. The M38 to M42 offsets are constant, standing for a fixed position or survey error, and the supervisor (M42) was tested only with those. In M36 to M40 the gap pilot flew a vehicle without motor lag or drag; M42 compares both pilots on the same vehicle. The spraying missions (M43, M44) model the payload as a mass change and coverage as the share of each alley passed over with the spray on, in calm air with a known motor lag; nothing about real spray deposition was tested.</p>
+<p><a class="mono" style="text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:4px;font-size:13px" href="https://github.com/tavelarocque/forest-flight" rel="noopener">Read the full 44-milestone record on GitHub ↗</a></p>
 </section>
 
 </main>
 </div>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="viewer.js"></script>
+<script type="module" src="viewer3d.js"></script>
 </body>
 </html>
